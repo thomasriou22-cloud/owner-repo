@@ -3,28 +3,177 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Time’s Up, le jeu de devinettes en équipe." />
-    <title>Time’s Up</title>
-    <style>
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        font-family: Arial, sans-serif;
-        color: #fff;
-        background: linear-gradient(135deg, #6d28d9, #db2777);
-      }
-      main { padding: 2rem; text-align: center; }
-      h1 { margin: 0; font-size: clamp(3rem, 10vw, 6rem); }
-      p { font-size: 1.25rem; }
-    </style>
+    <meta name="description" content="Time’s Up, le jeu de devinettes en équipe avec 40 cartes et 4 thèmes." />
+    <title>Time’s Up — Jeu de devinettes</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="cards.js" defer></script>
+    <script src="app.js" defer></script>
   </head>
   <body>
-    <main>
-      <h1>Time’s Up</h1>
-      <p>Le jeu de devinettes en équipe arrive bientôt.</p>
-    </main>
+    <div class="app-shell">
+      <header class="site-header">
+        <button class="brand" id="brand-button" type="button" aria-label="Retour à l’accueil">
+          <span class="brand-mark" aria-hidden="true">TU</span>
+          <span>Time’s Up</span>
+        </button>
+        <button class="button button-ghost" id="rules-button" type="button">Règles du jeu</button>
+      </header>
+
+      <main>
+        <section class="screen" id="setup-screen">
+          <div class="hero">
+            <p class="eyebrow">Le jeu de devinettes en équipe</p>
+            <h1>Faites deviner.<br /><span>Sans dire le mot.</span></h1>
+            <p class="hero-copy">Choisissez vos équipes, votre thème et votre manche. À vous de jouer !</p>
+          </div>
+
+          <form class="panel setup-panel" id="setup-form">
+            <div class="form-grid">
+              <label class="field">
+                <span>Nom de l’équipe 1</span>
+                <input id="team-1-name" name="team-1" type="text" value="Équipe Bleue" maxlength="30" required />
+              </label>
+              <label class="field">
+                <span>Nom de l’équipe 2</span>
+                <input id="team-2-name" name="team-2" type="text" value="Équipe Rose" maxlength="30" required />
+              </label>
+              <label class="field">
+                <span>Thème</span>
+                <select id="theme-select" name="theme">
+                  <option value="all">Tous les thèmes · 40 cartes</option>
+                  <option value="science-fiction">Science-fiction · 10 cartes</option>
+                  <option value="culture">Culture · 10 cartes</option>
+                  <option value="politique">Politique · 10 cartes</option>
+                  <option value="cinema">Cinéma · 10 cartes</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Manche</span>
+                <select id="round-select" name="round">
+                  <option value="round-1">Manche 1 · Descriptions · 60 s</option>
+                  <option value="round-2">Manche 2 · Un seul mot · 30 s</option>
+                  <option value="round-3">Manche 3 · Mime · 30 s</option>
+                </select>
+              </label>
+            </div>
+            <button class="button button-primary button-large" type="submit">
+              Lancer la partie <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <div class="theme-grid" aria-label="Thèmes disponibles">
+            <article class="theme-card theme-science">
+              <span class="theme-icon" aria-hidden="true">✦</span>
+              <h2>Science-fiction</h2>
+              <p>Spock, E.T., Dark Vador…</p>
+              <span class="theme-count">10 cartes</span>
+            </article>
+            <article class="theme-card theme-culture">
+              <span class="theme-icon" aria-hidden="true">🎨</span>
+              <h2>Culture</h2>
+              <p>Peintres, compositeurs et stars.</p>
+              <span class="theme-count">10 cartes</span>
+            </article>
+            <article class="theme-card theme-politics">
+              <span class="theme-icon" aria-hidden="true">🗳️</span>
+              <h2>Politique</h2>
+              <p>Des personnalités marquantes.</p>
+              <span class="theme-count">10 cartes</span>
+            </article>
+            <article class="theme-card theme-cinema">
+              <span class="theme-icon" aria-hidden="true">🎬</span>
+              <h2>Cinéma</h2>
+              <p>Films cultes et acteurs.</p>
+              <span class="theme-count">10 cartes</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="screen" id="game-screen" hidden>
+          <div class="game-heading">
+            <div>
+              <p class="eyebrow">Partie en cours</p>
+              <h1 id="game-theme-label">Tous les thèmes</h1>
+            </div>
+            <button class="button button-ghost" id="quit-button" type="button">Quitter</button>
+          </div>
+
+          <div class="scoreboard" aria-label="Scores des équipes">
+            <button class="team-score is-active" id="team-1-score" type="button" aria-pressed="true">
+              <span id="score-name-1">Équipe Bleue</span>
+              <strong id="score-points-1">0</strong>
+            </button>
+            <span class="score-separator" aria-hidden="true">:</span>
+            <button class="team-score" id="team-2-score" type="button" aria-pressed="false">
+              <span id="score-name-2">Équipe Rose</span>
+              <strong id="score-points-2">0</strong>
+            </button>
+          </div>
+          <p class="turn-indicator" id="turn-indicator" aria-live="polite">À Équipe Bleue de jouer</p>
+
+          <section class="panel game-panel" aria-label="Carte en cours">
+            <div class="game-meta">
+              <span class="badge" id="card-category">Science-fiction</span>
+              <span class="card-position" id="card-position">Carte 1 / 40</span>
+            </div>
+            <div class="game-card" id="game-card">
+              <p class="card-kicker">À faire deviner</p>
+              <h2 id="card-word">Spock</h2>
+              <p id="round-instruction">Décrivez librement, sans prononcer le mot.</p>
+            </div>
+
+            <div class="timer-panel">
+              <div>
+                <span class="timer-label">Temps restant</span>
+                <strong class="timer-display" id="time-display" aria-live="polite">01:00</strong>
+              </div>
+              <div class="timer-actions">
+                <button class="button button-primary" id="timer-toggle" type="button">Démarrer</button>
+                <button class="button button-ghost" id="timer-reset" type="button">Réinitialiser</button>
+              </div>
+            </div>
+
+            <div class="game-actions">
+              <button class="button button-ghost" id="pass-button" type="button">Passer</button>
+              <button class="button button-success" id="correct-button" type="button">Bien deviné +1</button>
+              <button class="button button-secondary" id="next-button" type="button">Carte suivante</button>
+            </div>
+          </section>
+
+          <div class="game-secondary-actions">
+            <button class="text-button" id="switch-team-button" type="button">Changer d’équipe</button>
+            <button class="text-button" id="end-game-button" type="button">Terminer la partie</button>
+          </div>
+        </section>
+
+        <section class="screen summary-screen" id="summary-screen" hidden>
+          <p class="eyebrow">Partie terminée</p>
+          <h1 id="winner-title">Égalité !</h1>
+          <p class="hero-copy" id="summary-copy">Beau jeu, tout le monde.</p>
+          <div class="panel final-scores" id="final-scores"></div>
+          <div class="summary-actions">
+            <button class="button button-primary button-large" id="play-again-button" type="button">Rejouer</button>
+            <button class="button button-ghost button-large" id="home-button" type="button">Modifier la configuration</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">40 cartes · 4 thèmes · 3 manches</footer>
+    </div>
+
+    <dialog class="rules-dialog" id="rules-dialog">
+      <div class="dialog-heading">
+        <h2>Comment jouer ?</h2>
+        <button class="icon-button" id="close-rules-button" type="button" aria-label="Fermer">×</button>
+      </div>
+      <ol class="rules-list">
+        <li><strong>Préparez la partie.</strong> Nommez vos deux équipes, choisissez un thème et une manche.</li>
+        <li><strong>Manche 1 · 60 secondes.</strong> Décrivez le mot ou la personnalité sans le prononcer.</li>
+        <li><strong>Manche 2 · 30 secondes.</strong> Donnez un seul mot par indice.</li>
+        <li><strong>Manche 3 · 30 secondes.</strong> Mimez la carte sans parler.</li>
+        <li><strong>Marquez les points.</strong> Chaque bonne réponse rapporte un point à l’équipe en jeu.</li>
+      </ol>
+      <button class="button button-primary" id="understand-button" type="button">C’est compris !</button>
+    </dialog>
   </body>
 </html>
